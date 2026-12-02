@@ -1,0 +1,19 @@
+| Scenario ID | Requirement | Code to change | Unit test name | Gherkin scenario |
+|---|---|---|---|---|
+| 001-US3-AS1 | 001-FR-011: For a 16-year-old dependent with known privacy facts and no confidential communication request, show routine claims and hide sensitive claims. | [src/claim-visibility.js](../src/claim-visibility.js): implement age, confidential-request, and sensitivity checks so routine claims are visible and sensitive claims are hidden for a 16-year-old. | `001-US3-AS1: shows routine and hides sensitive claims for a 16-year-old` | none |
+| 001-US3-AS2 | 001-FR-011: Fail closed when the age or privacy facts are unknown; in particular, hide a routine claim for a 9-year-old when confidential communication status is unknown. | [src/claim-visibility.js](../src/claim-visibility.js): validate that age is a whole number and that both privacy flags are known; return false for unknown facts. | `001-US3-AS2: fails closed when confidential communication status is unknown` | none |
+| 001-US3-AS3 | 001-FR-011: Hide every claim for a dependent with a confidential communication request, so the result matches a dependent with no claims. | [src/claim-visibility.js](../src/claim-visibility.js): return false for confidential dependents and let [src/claim-status.js](../src/claim-status.js) filter the list. No change is required in `claim-status.js`. | `001-US3-AS3: hides every claim for a confidential 9-year-old` | A confidential child looks like a child with no claims |
+| 001-US3-AS4 | 001-FR-012: Include only visible claims and calculate list count and billed total from visible claims only. | [src/claim-visibility.js](../src/claim-visibility.js): make sensitive claims hidden so [src/claim-status.js](../src/claim-status.js) naturally produces the same complete list response with or without the sensitive claim. No change is required in `claim-status.js`. | `001-US3-AS4: leaves no trace of a sensitive adolescent claim in a list response` | A sensitive adolescent claim leaves no trace in the list |
+| 001-US3-AS5 | 001-FR-012: Hide every claim of an adult dependent and keep the adult privacy message independent of whether claims exist. | [src/claim-visibility.js](../src/claim-visibility.js): hide every claim for ages 18 and older. [src/claim-status.js](../src/claim-status.js) already derives the adult message from the age and needs no change. | `001-US3-AS5: hides adult claims while preserving the adult privacy message` | An adult dependent's privacy message reveals no claims |
+| 001-US3-AS6 | 001-FR-013: A hidden direct lookup must return the same 404 status and body as a missing claim; only authenticated subscribers may list or look up claims. | [src/claim-visibility.js](../src/claim-visibility.js): make the sensitive claim hidden so [src/claim-status.js](../src/claim-status.js) performs the existing 404 lookup and authorization checks. No change is required in `claim-status.js`. | `001-US3-AS6: makes a hidden sensitive claim match a missing claim lookup` | A hidden claim looks like a claim that does not exist |
+
+## Conflicts or open questions
+
+- Open question: There is no Gherkin scenario tagged `001-US3-AS1` or `001-US3-AS2`; the plan therefore records `none` and assigns the missing acceptance examples only to unit tests.
+- Open question: The unit-test files do not exist yet, and no existing test naming convention is present; this plan assumes the existing `tests/*.test.js` package script is the intended location and test style is `node:test`.
+
+## Human review
+
+Reviewed by: Developer
+Decision: Approved for test-first implementation
+Checked: one row per scenario ID; only src/claim-visibility.js changes; no spec or feature edits
